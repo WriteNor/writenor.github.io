@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.config.json'), 'utf8')).site.replace(/\/+$/, '');
-const TODAY = new Date().toISOString().slice(0, 10);
+
 
 const LOCALES = ['en', 'ru', 'uk', 'pl', 'de', 'es', 'ja', 'zh'];
 const HREFLANG = { en: 'en', ru: 'ru', uk: 'uk', pl: 'pl', de: 'de', es: 'es', ja: 'ja', zh: 'zh-Hans' };
@@ -34,7 +34,7 @@ function hreflangBlock(page) {
   lines.push(`<link rel="alternate" hreflang="x-default" href="${pageUrl('en', page)}">`);
   return `<!-- hreflang:start -->\n  ${lines.join('\n  ')}\n  <!-- hreflang:end -->`;
 }
-const BLOCK_RE = /<!-- hreflang:start -->[\s\S]*?<!-- hreflang:end -->/;
+const BLOCK_RE = /<!-- hreflang:start -->[\s\S]*?<!-- hreflang:end -->\s*/;
 
 function findClose(html, tag, from) {
   const re = new RegExp(`<(/?)${tag}\\b[^>]*>`, 'gi');
@@ -87,7 +87,27 @@ function localizeJsonLd(html, loc, page, title, description) {
     const data = JSON.parse(json);
     const url = pageUrl(loc, page);
     for (const node of data['@graph']) {
+      if (node['@type']?.includes('VideoGame')) {
+        node.alternateName = ['Write Nor', 'Райт Нор'];
+        node.description = description;
+        node.sameAs = node.sameAs.filter(link => !link.includes('/company/'));
+      }
+      if (node['@id'] === `${SITE}/#creator`) {
+        node.sameAs = node.sameAs.filter(link => link.includes('/developer/') || link === 'https://terawww.itch.io/');
+      }
+      if (node['@id'] === `${SITE}/nori/#character`) {
+        delete node.sameAs;
+        node.name = loc === 'ru' ? 'Нори' : 'Nori';
+        node.description = description;
+      }
+      if (node['@type'] === 'BreadcrumbList') {
+        node['@id'] = `${url}#breadcrumb`;
+        node.itemListElement[0].item = pageUrl(loc, PAGES[0]);
+        node.itemListElement[1].item = url;
+        node.itemListElement[1].name = loc === 'ru' ? 'Нори' : 'Nori';
+      }
       if (node['@type'] === 'WebPage') {
+        if (page.isNori) node.breadcrumb = { '@id': `${url}#breadcrumb` };
         node['@id'] = `${url}#webpage`;
         node.url = url;
         node.name = title;
@@ -115,8 +135,19 @@ function render(template, loc, page) {
     // внутренние ссылки ведут на ту же языковую версию
     html = html.replace(/href="\/(#[^"]*)?"/g, (_, hash) => `href="/${loc}/${hash || ''}"`);
     html = html.replace(/href="\/nori\/(#[^"]*)?"/g, (_, hash) => `href="/${loc}/nori/${hash || ''}"`);
-    html = localizeJsonLd(html, loc, page, title, description);
+  } else if (!page.isNori) {
+    html = html.replace(/(<p class="name-hint" data-i18n="name_hint">).*?(<\/p>)/,
+      (_, start, end) => start + esc(t(loc, 'name_hint')) + end);
   }
+
+  html = localizeJsonLd(html, loc, page, title, description);
+  const links = LOCALES.map(code => {
+    const current = code === loc ? ' aria-current="page"' : '';
+    return `<a href="${pagePath(code, page)}" hreflang="${HREFLANG[code]}"${current}>${code.toUpperCase()}</a>`;
+  });
+  const nav = `<nav class="footer-social locales" aria-label="${esc(t(loc, 'language'))}">${links.join('')}</nav>`;
+  html = html.replace(/<div class="footer-right">(?:<nav class="footer-social locales"[^>]*>.*?<\/nav>)?/,
+    `<div class="footer-right">${nav}`);
 
   html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
   html = setMeta(html, ['name', 'description'], description);
@@ -130,8 +161,8 @@ function render(template, loc, page) {
   // og:locale (и альтернативы) — вместе с блоком hreflang
   const og = `<meta property="og:locale" content="${OG_LOCALE[loc]}">` +
     LOCALES.filter(l => l !== loc).map(l => `<meta property="og:locale:alternate" content="${OG_LOCALE[l]}">`).join('');
-  html = html.replace(/<meta property="og:locale"[^>]*>(<meta property="og:locale:alternate"[^>]*>)*/g, '');
-  html = html.replace(BLOCK_RE, `${hreflangBlock(page)}\n  ${og}`);
+  html = html.replace(/<meta property="og:locale"[^>]*>(<meta property="og:locale:alternate"[^>]*>)*\s*/g, '');
+  html = html.replace(BLOCK_RE, `${hreflangBlock(page)}\n  ${og}\n  `);
   return html;
 }
 
@@ -162,10 +193,10 @@ for (const page of PAGES) {
   for (const loc of LOCALES) {
     const alts = LOCALES.map(l => `    <xhtml:link rel="alternate" hreflang="${HREFLANG[l]}" href="${pageUrl(l, page)}"/>`)
       .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${pageUrl('en', page)}"/>`).join('\n');
-    entries.push(`  <url>\n    <loc>${pageUrl(loc, page)}</loc>\n    <lastmod>${TODAY}</lastmod>\n${alts}\n  </url>`);
+    entries.push(`  <url>\n    <loc>${pageUrl(loc, page)}</loc>\n${alts}\n  </url>`);
   }
 }
-for (const p of ['privacy.html', 'terms.html']) entries.push(`  <url>\n    <loc>${SITE}/${p}</loc>\n    <lastmod>${TODAY}</lastmod>\n  </url>`);
+for (const p of ['privacy.html', 'terms.html']) entries.push(`  <url>\n    <loc>${SITE}/${p}</loc>\n  </url>`);
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);

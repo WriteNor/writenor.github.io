@@ -117,11 +117,11 @@ window.WRITENOR_LANGUAGES = {
     "terms": "Terms",
     "to_top": "Back to top",
     "fictional": "Interface visuals are part of the website’s atmosphere.",
-    "page_title": "WriteNor — First-Person Psychological Horror Game",
-    "page_description": "WriteNor is a first-person psychological horror game by Terawww. A frozen present, an unfolding past, and Nori. Demo available.",
+    "page_title": "WriteNor (Write Nor) — First-Person Psychological Horror",
+    "page_description": "Play the WriteNor demo on Steam or itch.io. Explore Johnny’s apartment, read old messages and piece together what happened to Nori a year ago.",
     "nori_meta_title": "Nori — Character File | WriteNor",
     "nori_meta_description": "Meet Nori, the person at the heart of Johnny’s memories in WriteNor, a first-person psychological horror by Terawww.",
-    "name_hint": "Looking for Write Nor, Wrote Nor or «врите нор»? The official title is WriteNor — the psychological horror game by Terawww."
+    "name_hint": "Remember only “Write N” or “Write No”? Search Steam for WriteNor by Terawww. You may also have seen the title written as Write Nor."
   },
   "ru": {
     "nav_story": "История",
@@ -241,10 +241,10 @@ window.WRITENOR_LANGUAGES = {
     "terms": "Условия",
     "to_top": "Наверх",
     "fictional": "Визуальный интерфейс — часть атмосферы сайта.",
-    "page_title": "WriteNor — психологическая хоррор-игра от Terawww",
-    "page_description": "WriteNor — психологическая хоррор-игра от первого лица от Terawww. Застывшее настоящее, оживающее прошлое и Нори. Демо доступно.",
-    "nori_meta_title": "Нори — Досье персонажа | WriteNor",
+    "page_title": "WriteNor (Райт Нор) — психологический хоррор от первого лица",
+    "page_description": "В WriteNor Джонни проживает один и тот же день. Исследуй квартиру, читай старые сообщения и узнай, что случилось с Нори. Демо на русском доступно в Steam.",
+    "nori_meta_title": "Кто такая Нори в WriteNor? История персонажа",
     "nori_meta_description": "Нори — та, кто осталась в воспоминаниях Джонни. Досье персонажа психологического хоррора WriteNor от Terawww.",
-    "name_hint": "Ищешь Write Nor, Wrote Nor или «врите нор»? Официальное название — WriteNor: психологический хоррор от Terawww."
+    "name_hint": "Как найти игру в Steam? Введи WriteNor слитно. Название читается «Райт Нор», хотя по буквам его часто набирают как «врите нор». Если получилось dhbntyjh, переключи раскладку — ты набрал «вритенор»."
   }
 };
